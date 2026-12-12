@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import {Loader2, Plus, X} from 'lucide-react'
+import api from '../../api/axios'
+import toast from 'react-hot-toast'
 const GeneratePayslipForm = ({employees, onSuccess}) => {
     const [isOpen, setIsOpen] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -13,6 +15,17 @@ const GeneratePayslipForm = ({employees, onSuccess}) => {
     )
     const handleSubmit = async (e) => {
       e.preventDefault();
+      setLoading(true)
+      const formData = new FormData(e.currentTarget);
+      const data = Object.fromEntries(formData.entries())
+      try {
+        await api.post('/payslips', data)
+        setIsOpen(false)
+        onSuccess()
+      } catch (error) {
+        toast.error(error.response?.data?.error || err?.message);
+      }
+      setLoading(false)
     }
   return (
     <div className='fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4'>

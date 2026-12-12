@@ -1,5 +1,5 @@
 import Payslip from "../models/Payslip.js";
-
+import Employee from "../models/Employee.js";
 
 //Create payslip
 
@@ -21,6 +21,7 @@ export const createPayslip = async (req, res) => {
         deductions: Number(deductions || 0),
         netSalary,
     })
+    return res.status(201).json({success: true, data: payslip});
  } catch (error) {
     return res.status(500).json({error: "Failed"});
  }
@@ -33,7 +34,7 @@ export const getPayslips = async (req, res) => {
         const session = req.session;
         const isAdmin = session.role === "ADMIN";
         if(isAdmin){
-            const payslips = (await Payslip.find().populate("employeeId")).toSorted({createdAt: -1});
+            const payslips = await Payslip.find().populate("employeeId").sort({createdAt: -1});
             const data = payslips.map((p)=>{
                 const obj = p.toObject();
                 return {

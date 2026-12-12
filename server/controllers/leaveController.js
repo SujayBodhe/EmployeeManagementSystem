@@ -26,10 +26,7 @@ export const createLeave = async (req,res) => {
         {
             return res.status(400).json({error: "Leave dates must be in the future"});
         }
-        if(new Date(endDate) <= today || new Date(startDate))
-        {
-            return res.status(400).json({error: "Leave dates must be in the future"});
-        } 
+
         const leave = await LeaveApplication.create({
             employeeId: employee._id,
             type,
@@ -53,22 +50,26 @@ export const createLeave = async (req,res) => {
 // Get leave
 // GET /api/leaves
 export const getLeaves = async (req,res) => {
+
     try {
         const session = req.session;
         const isAdmin = session.role === "ADMIN";
         if(isAdmin){
             const status = req.query.status;
             const where = status ? {status} : {};
-            const leaves = (await LeaveApplication.find(where).populate("employeeId")).sort({createdAt: -1});
-            const data = leaves.map((l)=>{
+            const leaves = await LeaveApplication.find(where)
+            .populate("employeeId")
+            .sort({createdAt: -1});
+                        
+            const data = leaves.map((l) => {
                 const obj = l.toObject();
                 return {
                     ...obj,
                     id: obj._id.toString(),
                     employee: obj.employeeId,
                     employeeId: obj.employeeId?._id?.toString(),
-                }
-            })
+                };
+            });
             return res.json({data})
         } else{
             const employee = await Employee.findOne({
@@ -88,6 +89,7 @@ export const getLeaves = async (req,res) => {
         
     }
 }
+
 
 
 // Update leave status

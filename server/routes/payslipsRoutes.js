@@ -5,7 +5,7 @@ import { createPayslip, getPayslipById, getPayslips } from '../controllers/paysl
 const payslipRouter = Router();
 
 payslipRouter.post("/", protect, protectAdmin, createPayslip)
-payslipRouter.post("/", protect, getPayslips)
+payslipRouter.get("/", protect, getPayslips)
 payslipRouter.get("/:id", protect, getPayslipById)
 
 export default payslipRouter;

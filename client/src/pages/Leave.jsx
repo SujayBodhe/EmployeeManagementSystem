@@ -4,19 +4,28 @@ import {PalmtreeIcon, PlusIcon, ThermometerIcon, UmbrellaIcon} from 'lucide-reac
 import {dummyLeaveData} from '../assets/assets';
 import LeaveHistory from '../components/leave/LeaveHistory';
 import ApplyLeaveModal from '../components/leave/ApplyLeaveModal';
+import { useAuth } from '../context/AuthContext';
+import api from '../api/axios';
+import toast from 'react-hot-toast';
 
 const Leave = () => {
+  const {user} = useAuth()
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [isDeleted, setIsDeleted] =  useState(false);
-  const isAdmin = false;
+  const isAdmin = user?.role === "ADMIN";
 
-  const fetchLeaves = useCallback(()=>{
-    setLeaves(dummyLeaveData)
-    setTimeout(()=>{
-      setLoading(false);
-    }, 1000)
+  const fetchLeaves = useCallback(async ()=>{
+try {
+  const res = await api.get('/leave');
+  setLeaves(res.data.data || [])
+  if(res.data.employee?.isDeleted) setIsDeleted(true)
+} catch (error) {
+  toast.error(error?.response?.data?.error || error.message)
+}finally{
+  setLoading(false)
+}
   },[])
 
   useEffect(()=>{
@@ -25,10 +34,10 @@ const Leave = () => {
 
   if(loading) return <Loading />
 
-  const approvedLeaves = leaves.filter((l)=>l.status === "APPROVES");
-  const sickCount = approvedLeaves.filter((l)=>l.status === "SICK").length
-  const casualCount = approvedLeaves.filter((l)=>l.status === "CASUAL").length
-  const annualCount = approvedLeaves.filter((l)=>l.status === "ANNUAL").length
+  const approvedLeaves = leaves.filter((l)=>l.status === "APPROVED");
+  const sickCount = approvedLeaves.filter((l)=>l.type === "SICK").length
+  const casualCount = approvedLeaves.filter((l)=>l.type === "CASUAL").length
+  const annualCount = approvedLeaves.filter((l)=>l.type === "ANNUAL").length
 
   const leaveStats = [
     { label : "Sick Leave", value: sickCount, icon: ThermometerIcon},
